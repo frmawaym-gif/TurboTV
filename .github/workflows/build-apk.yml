@@ -1,0 +1,57 @@
+name: Build & Release TurboTV APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 35 & Build Tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle 8.8
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.8"
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Prepare APK asset
+        run: cp app/build/outputs/apk/debug/app-debug.apk TurboTV-v1.0.0.apk
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TurboTV-v1.0.0-apk
+          path: TurboTV-v1.0.0.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: TurboTV v1.0.0
+          body: |
+            أول إصدار جاهز للتجربة من **TurboTV** على الموبايل وشاشات **Android TV**.
+            
+            > ملاحظة: البرنامج مشغل فقط، بدون إعلانات وبدون قنوات جاهزة — يتطلب اشتراك IPTV خاص بك.
+          files: TurboTV-v1.0.0.apk
+          make_latest: "true"
