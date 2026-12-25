@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">TurboTV</string>
+    <string name="widget_name">آخر قناة - TurboTV</string>
+    <string name="widget_description">تشغيل آخر قناة شاهدتها بضغطة واحدة</string>
+    <string name="widget_no_channel">لا توجد قناة محفوظة بعد</string>
+    <string name="widget_play">تشغيل</string>
+</resources>
